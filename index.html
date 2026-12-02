@@ -70,7 +70,9 @@ body:not(.ltr) .prog-num{text-align:right}
 body.ltr .cb{direction:ltr}
 
 /* Rating card */
-.rc{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.rc{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden;transition:border-color .2s,box-shadow .2s;animation:cardIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rc,.cc{animation:none!important}}
 .rc.rated{border-color:rgba(31,27,22,.12);box-shadow:0 2px 10px rgba(31,27,22,.05)}
 .rc-bar{height:3px;background:var(--raised);transform:scaleX(0);transition:transform .35s cubic-bezier(.22,1,.36,1),background .3s}
 body.ltr .rc-bar{transform-origin:left}
@@ -110,12 +112,15 @@ body.ltr .rc-lbl{justify-content:flex-start}
 .reasons-in{padding-top:12px}
 .reasons-prompt{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:8px;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chip{font-size:12.5px;font-weight:500;color:var(--text2);background:var(--raised);border:1px solid transparent;border-radius:99px;padding:6px 13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;font-family:inherit}
+.chip{font-size:12.5px;font-weight:500;color:var(--text2);background:var(--raised);border:1px solid transparent;border-radius:99px;padding:6px 13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .12s cubic-bezier(.22,1,.36,1);font-family:inherit}
 .chip:hover{background:#e6dfd2}
+.chip:active{transform:scale(.93)}
 .chip.on{background:var(--text);color:#fff;border-color:var(--text)}
+.chip.on{animation:chipPop .28s cubic-bezier(.22,1,.36,1)}
+@keyframes chipPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
 
 /* Comment card */
-.cc{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:14px 16px}
+.cc{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:14px 16px;animation:cardIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.21s}
 .cc-lbl{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500;color:var(--text);margin-bottom:8px;justify-content:flex-end}
 body.ltr .cc-lbl{justify-content:flex-start}
 .opt{font-size:11px;background:var(--raised);color:var(--text2);padding:2px 9px;border-radius:99px;font-weight:500}
@@ -124,6 +129,12 @@ body.ltr textarea{direction:ltr;text-align:left}
 body:not(.ltr) textarea{direction:rtl;text-align:right}
 textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(238,82,46,.1)}
 textarea::placeholder{color:#c7bfae}
+.cc-count{position:absolute;bottom:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+body.ltr .cc-count{right:12px}
+body:not(.ltr) .cc-count{left:12px}
+.star:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sbtn:focus-visible,.ty-a:focus-visible,.lb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Error */
 .err{display:none;align-items:center;gap:8px;justify-content:center;font-size:13px;color:#b91c1c;text-align:center;background:#fdf1ef;border-radius:10px;padding:9px 14px;border:1px solid rgba(185,28,28,.18)}
@@ -135,10 +146,12 @@ textarea::placeholder{color:#c7bfae}
 .sbtn:hover:not(:disabled){background:var(--accent-dark)}
 .sbtn:active:not(:disabled){transform:scale(.98)}
 .sbtn:disabled{opacity:.6;cursor:not-allowed}
-.sbtn svg{transition:transform .18s}
+.sbtn svg{transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .18s}
 body:not(.ltr) .sbtn svg{transform:scaleX(-1)}
-.spin{display:none;width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+.sbtn.loading svg{opacity:0}
+.spin{display:none;width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite,spIn .25s cubic-bezier(.22,1,.36,1);flex-shrink:0}
 .spin.show{display:block}
+@keyframes spIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes sp{to{transform:rotate(360deg)}}
 .priv{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5}
 .priv svg{flex-shrink:0}
@@ -229,14 +242,14 @@ body.ltr .ar{display:none}
 
     <!-- Order + Branch pill -->
     <div class="meta-pill" id="metapill">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
       <span id="meta-order-wrap" style="display:none">
         <span class="ar">طلب:</span><span class="en">Order:</span>
         <bdi id="oval" style="margin:0 2px"></bdi>
       </span>
       <span class="meta-sep" id="meta-sep" style="display:none">|</span>
       <span id="meta-branch-wrap" style="display:none">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         <bdi id="bval" style="margin:0 3px"></bdi>
       </span>
     </div>
@@ -255,7 +268,7 @@ body.ltr .ar{display:none}
   <div class="cb" id="fb">
 
     <!-- Overall -->
-    <div class="rc" id="rc-overall">
+    <div class="rc" id="rc-overall" style="animation-delay:.03s">
       <div class="rc-bar" id="bar-overall"></div>
       <div class="rc-inner">
         <div class="rc-lbl">
@@ -263,12 +276,12 @@ body.ltr .ar{display:none}
           <div class="rdot" id="dot-overall"></div>
         </div>
         <div class="ser">
-          <div class="sg" id="sg-overall">
-            <span class="star" data-g="overall" data-v="1">★</span>
-            <span class="star" data-g="overall" data-v="2">★</span>
-            <span class="star" data-g="overall" data-v="3">★</span>
-            <span class="star" data-g="overall" data-v="4">★</span>
-            <span class="star" data-g="overall" data-v="5">★</span>
+          <div class="sg" id="sg-overall" role="radiogroup" aria-label="Overall Experience rating">
+            <span class="star" role="radio" aria-checked="false" tabindex="0" data-g="overall" data-v="1">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="overall" data-v="2">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="overall" data-v="3">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="overall" data-v="4">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="overall" data-v="5">★</span>
           </div>
           <div class="mood" id="md-overall">😐</div>
         </div>
@@ -283,7 +296,7 @@ body.ltr .ar{display:none}
     </div>
 
     <!-- Products -->
-    <div class="rc" id="rc-service">
+    <div class="rc" id="rc-service" style="animation-delay:.09s">
       <div class="rc-bar" id="bar-service"></div>
       <div class="rc-inner">
         <div class="rc-lbl">
@@ -291,12 +304,12 @@ body.ltr .ar{display:none}
           <div class="rdot" id="dot-service"></div>
         </div>
         <div class="ser">
-          <div class="sg" id="sg-service">
-            <span class="star" data-g="service" data-v="1">★</span>
-            <span class="star" data-g="service" data-v="2">★</span>
-            <span class="star" data-g="service" data-v="3">★</span>
-            <span class="star" data-g="service" data-v="4">★</span>
-            <span class="star" data-g="service" data-v="5">★</span>
+          <div class="sg" id="sg-service" role="radiogroup" aria-label="Products rating">
+            <span class="star" role="radio" aria-checked="false" tabindex="0" data-g="service" data-v="1">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="service" data-v="2">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="service" data-v="3">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="service" data-v="4">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="service" data-v="5">★</span>
           </div>
           <div class="mood" id="md-service">😐</div>
         </div>
@@ -305,7 +318,7 @@ body.ltr .ar{display:none}
     </div>
 
     <!-- Customer Service -->
-    <div class="rc" id="rc-product">
+    <div class="rc" id="rc-product" style="animation-delay:.15s">
       <div class="rc-bar" id="bar-product"></div>
       <div class="rc-inner">
         <div class="rc-lbl">
@@ -313,12 +326,12 @@ body.ltr .ar{display:none}
           <div class="rdot" id="dot-product"></div>
         </div>
         <div class="ser">
-          <div class="sg" id="sg-product">
-            <span class="star" data-g="product" data-v="1">★</span>
-            <span class="star" data-g="product" data-v="2">★</span>
-            <span class="star" data-g="product" data-v="3">★</span>
-            <span class="star" data-g="product" data-v="4">★</span>
-            <span class="star" data-g="product" data-v="5">★</span>
+          <div class="sg" id="sg-product" role="radiogroup" aria-label="Customer Service rating">
+            <span class="star" role="radio" aria-checked="false" tabindex="0" data-g="product" data-v="1">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="product" data-v="2">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="product" data-v="3">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="product" data-v="4">★</span>
+            <span class="star" role="radio" aria-checked="false" tabindex="-1" data-g="product" data-v="5">★</span>
           </div>
           <div class="mood" id="md-product">😐</div>
         </div>
@@ -330,13 +343,16 @@ body.ltr .ar{display:none}
     <div class="cc">
       <div class="cc-lbl">
         <span class="opt"><span class="ar">اختياري</span><span class="en">optional</span></span>
-        <span class="ar">تعليق</span><span class="en">Comment</span>
+        <span id="cmt-label"><span class="ar">تعليق</span><span class="en">Comment</span></span>
       </div>
-      <textarea id="cmt" rows="2"></textarea>
+      <div style="position:relative">
+        <textarea id="cmt" rows="2" maxlength="500" aria-labelledby="cmt-label"></textarea>
+        <span class="cc-count" id="cmt-count">0/500</span>
+      </div>
     </div>
 
     <div class="err" id="errmsg">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       <span>
         <span class="ar">يرجى تقييم جميع الحقول الثلاثة قبل الإرسال</span>
         <span class="en">Please rate all three categories before submitting</span>
@@ -349,11 +365,11 @@ body.ltr .ar{display:none}
         <span class="ar">إرسال التقييم</span>
         <span class="en">Send Feedback</span>
       </span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </button>
 
     <div class="priv">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <span><span class="ar">بياناتك خاصة، تُستخدم فقط لتحسين أوتفيت</span><span class="en">Your data is private — used only to improve Outfit</span></span>
     </div>
   </div>
@@ -361,7 +377,7 @@ body.ltr .ar{display:none}
   <!-- Thank you -->
   <div class="ty" id="ty">
     <div class="ty-ring">
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none">
         <circle class="ty-circle" cx="20" cy="20" r="17" stroke="#1f9d55" stroke-width="2.5"/>
         <path class="ty-check" d="M12 20.5l5 5 11-11" stroke="#1f9d55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -498,7 +514,10 @@ body.ltr .ar{display:none}
     function draw(v){
       stars.forEach(function(s){
         s.classList.remove('sel-1','sel-2','sel-3','sel-4','sel-5');
-        if(parseInt(s.getAttribute('data-v')) <= v && v > 0) s.classList.add('sel-'+v);
+        var sv = parseInt(s.getAttribute('data-v'));
+        if(sv <= v && v > 0) s.classList.add('sel-'+v);
+        s.setAttribute('aria-checked', sv === v ? 'true' : 'false');
+        s.setAttribute('tabindex', (sv === v || (v === 0 && sv === 1)) ? '0' : '-1');
       });
       bar.className = 'rc-bar' + (v > 0 ? ' c'+v : '');
       sh.className  = 'shint'  + (v > 0 ? ' on' : '');
@@ -510,20 +529,37 @@ body.ltr .ar{display:none}
       }
     }
 
+    function select(v, star){
+      ratings[g] = v; draw(v); rc.classList.add('rated');
+      document.getElementById('errmsg').classList.remove('show');
+      star.classList.add('burst');
+      star.addEventListener('animationend', function(){ star.classList.remove('burst'); }, { once:true });
+      if(g === 'overall') renderReasons(v);
+      upProg();
+    }
+
     stars.forEach(function(star){
       var v = parseInt(star.getAttribute('data-v'));
       star.addEventListener('mouseover', function(){ draw(v); });
       star.addEventListener('mouseout',  function(){ draw(ratings[g]); });
-      star.addEventListener('click', function(){
-        ratings[g] = v; draw(v); rc.classList.add('rated');
-        document.getElementById('errmsg').classList.remove('show');
-        star.classList.add('burst');
-        star.addEventListener('animationend', function(){ star.classList.remove('burst'); }, { once:true });
-        if(g === 'overall') renderReasons(v);
-        upProg();
+      star.addEventListener('click', function(){ select(v, star); });
+      star.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); select(v, star); return; }
+        var dir = 0;
+        if(e.key === 'ArrowRight') dir = body_ltr() ? 1 : -1;
+        else if(e.key === 'ArrowLeft') dir = body_ltr() ? -1 : 1;
+        else if(e.key === 'ArrowUp') dir = 1;
+        else if(e.key === 'ArrowDown') dir = -1;
+        else return;
+        e.preventDefault();
+        var next = Math.min(5, Math.max(1, v + dir));
+        var target = sg.querySelector('[data-v="'+next+'"]');
+        if(target){ target.focus(); select(next, target); }
       });
     });
   });
+
+  function body_ltr(){ return document.body.classList.contains('ltr'); }
 
   /* Back to edit — clears the form after a submission */
   window.resetForm = function(){
@@ -532,6 +568,8 @@ body.ltr .ar{display:none}
       document.getElementById('rc-'+g).classList.remove('rated');
       document.getElementById('sg-'+g).querySelectorAll('.star').forEach(function(s){
         s.classList.remove('sel-1','sel-2','sel-3','sel-4','sel-5');
+        s.setAttribute('aria-checked','false');
+        s.setAttribute('tabindex', s.getAttribute('data-v') === '1' ? '0' : '-1');
       });
       var md = document.getElementById('md-'+g);
       md.textContent = '😐'; md.classList.remove('on');
@@ -545,13 +583,18 @@ body.ltr .ar{display:none}
     document.getElementById('reasons-overall').classList.remove('on');
     document.getElementById('chips-overall').innerHTML = '';
     document.getElementById('cmt').value = '';
+    document.getElementById('cmt-count').textContent = '0/500';
     document.getElementById('errmsg').classList.remove('show');
     var btn = document.getElementById('sbtn');
     btn.disabled = false;
+    btn.classList.remove('loading');
     document.getElementById('spin').classList.remove('show');
     upProg();
     document.getElementById('ty').classList.remove('show');
-    document.getElementById('fb').style.display = '';
+    var fb = document.getElementById('fb');
+    fb.style.display = '';
+    fb.style.opacity = '';
+    fb.style.transform = '';
     window.scrollTo({ top:0, behavior:'smooth' });
   };
 
@@ -576,6 +619,9 @@ body.ltr .ar{display:none}
   };
 
   document.getElementById('cmt').placeholder = 'يمكنك الكتابة بالعربية أو الإنجليزية...';
+  document.getElementById('cmt').addEventListener('input', function(){
+    document.getElementById('cmt-count').textContent = this.value.length + '/500';
+  });
 
   /* Confetti — one-off on success, toned to the palette */
   function boom(){
@@ -591,9 +637,15 @@ body.ltr .ar{display:none}
   }
 
   function showTY(){
-    document.getElementById('fb').style.display = 'none';
-    document.getElementById('ty').classList.add('show');
-    boom();
+    var fb = document.getElementById('fb');
+    fb.style.transition = 'opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)';
+    fb.style.opacity = '0';
+    fb.style.transform = 'translateY(-8px)';
+    setTimeout(function(){
+      fb.style.display = 'none';
+      document.getElementById('ty').classList.add('show');
+      boom();
+    }, 220);
   }
 
   /* ════════════════════════════════════════════════════
@@ -608,6 +660,7 @@ body.ltr .ar{display:none}
     }
     var btn=document.getElementById('sbtn');
     btn.disabled=true;
+    btn.classList.add('loading');
     document.getElementById('spin').classList.add('show');
 
     /* ── PASTE YOUR GOOGLE APPS SCRIPT EXEC URL BELOW ── */
