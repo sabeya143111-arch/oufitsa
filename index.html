@@ -156,6 +156,8 @@ body:not(.ltr) .sbtn svg{transform:scaleX(-1)}
 .ty-p{font-size:14px;color:var(--text2);line-height:1.75;max-width:300px;margin-bottom:24px}
 .ty-a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:99px;padding:12px 32px;font-size:14.5px;font-weight:600;transition:background .18s;font-family:inherit}
 .ty-a:hover{background:var(--accent-dark)}
+.ty-back{margin-top:14px;background:none;border:none;font-family:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;padding:4px;transition:color .15s}
+.ty-back:hover{color:var(--text2)}
 
 /* Confetti — one-off celebration, toned to the palette */
 .cf{position:fixed;border-radius:3px;pointer-events:none;z-index:9999;animation:cfly 1.3s ease-out forwards}
@@ -376,6 +378,10 @@ body.ltr .ar{display:none}
       <span class="ar">اذهب إلى المتجر</span>
       <span class="en">Go to Store</span>
     </a>
+    <button class="ty-back" id="tyback" type="button" onclick="resetForm()">
+      <span class="ar">رجوع لتعديل التقييم</span>
+      <span class="en">Back to edit your rating</span>
+    </button>
   </div>
 
 </div><!-- /card -->
@@ -518,6 +524,36 @@ body.ltr .ar{display:none}
       });
     });
   });
+
+  /* Back to edit — clears the form after a submission */
+  window.resetForm = function(){
+    groups.forEach(function(g){
+      ratings[g] = 0;
+      document.getElementById('rc-'+g).classList.remove('rated');
+      document.getElementById('sg-'+g).querySelectorAll('.star').forEach(function(s){
+        s.classList.remove('sel-1','sel-2','sel-3','sel-4','sel-5');
+      });
+      var md = document.getElementById('md-'+g);
+      md.textContent = '😐'; md.classList.remove('on');
+      var sh = document.getElementById('sh-'+g);
+      sh.textContent = ''; sh.classList.remove('on');
+      document.getElementById('bar-'+g).className = 'rc-bar';
+      document.getElementById('dot-'+g).style.background = '';
+    });
+    selectedReasons = [];
+    reasonBucket = null;
+    document.getElementById('reasons-overall').classList.remove('on');
+    document.getElementById('chips-overall').innerHTML = '';
+    document.getElementById('cmt').value = '';
+    document.getElementById('errmsg').classList.remove('show');
+    var btn = document.getElementById('sbtn');
+    btn.disabled = false;
+    document.getElementById('spin').classList.remove('show');
+    upProg();
+    document.getElementById('ty').classList.remove('show');
+    document.getElementById('fb').style.display = '';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  };
 
   /* Language switch — moves toggle to correct grid column */
   window.setLang = function(l){
